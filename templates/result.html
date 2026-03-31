@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌱 PlantWise — Results</title>
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+  <header class="hero hero-sm">
+    <div class="hero-shapes">
+      <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="logo-badge">🌿</div>
+      <h1 class="hero-title">Plant<span>Wise</span></h1>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    {% if error %}
+    <div class="card error-card">
+      <div class="error-icon">🪴</div>
+      <h2>Oops! Nothing found.</h2>
+      <p>{{ error }}</p>
+      <a href="/" class="btn-submit" style="display:inline-block;margin-top:1rem;text-decoration:none;">← Try Again</a>
+    </div>
+
+    {% else %}
+    <div class="result-header">
+      <h2 class="result-plant-name">{{ result.name }}</h2>
+      <div class="result-badges">
+        <span class="badge badge-season">{{ result.season }}</span>
+        <span class="badge badge-location">{{ result.location }}</span>
+        <span class="badge badge-stage">
+          {% if result.stage == 'Seedling' %}🌱
+          {% elif result.stage == 'Vegetative' %}🌿
+          {% else %}🌸{% endif %}
+          {{ result.stage }}
+        </span>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <div class="card rec-card card-sun">
+        <div class="rec-icon">☀️</div>
+        <h3>Sunlight</h3>
+        <p>{{ result.sunlight }}</p>
+      </div>
+      <div class="card rec-card card-water">
+        <div class="rec-icon">💧</div>
+        <h3>Watering Schedule</h3>
+        <p>{{ result.watering }}</p>
+      </div>
+      <div class="card rec-card card-fert">
+        <div class="rec-icon">🧪</div>
+        <h3>Fertilizer Tips</h3>
+        <p>{{ result.fertilizer }}</p>
+      </div>
+      <div class="card rec-card card-benefit">
+        <div class="rec-icon">💚</div>
+        <h3>Benefits</h3>
+        <p>{{ result.benefits }}</p>
+      </div>
+    </div>
+
+    <div class="back-wrap">
+      <a href="/" class="btn-submit" style="text-decoration:none;">🔍 Search Another Plant</a>
+    </div>
+    {% endif %}
+
+  </main>
+
+  <footer class="footer">
+    Made with 💚 for DBMS Mini Project &nbsp;|&nbsp; PlantWise 🌿 &nbsp;|&nbsp;
+    <a href="/admin" style="color:var(--green-dk); font-weight:800;">Admin ⚙️</a>
+  </footer>
+
+</body>
+</html>

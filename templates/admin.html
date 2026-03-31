@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌿 PlantWise — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  <style>
+    .admin-hero { background: linear-gradient(135deg, #1a1a2e 0%, #f0932b 100%); }
+    .admin-wrap { max-width: 1000px; margin: -2.5rem auto 2rem; padding: 0 1rem; position: relative; z-index: 2; }
+    .admin-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.2rem; align-items: start; }
+    @media(max-width:680px){ .admin-grid { grid-template-columns: 1fr; } }
+
+    .stage-section { margin-top: 1rem; border-top: 2.5px dashed #d4f5e3; padding-top: 1rem; }
+    .stage-section-title {
+      font-family: 'Righteous', cursive;
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .stage-block { background: #f8fff9; border-radius: 12px; padding: 0.85rem; margin-bottom: 0.75rem; border: 2px solid #d4f5e3; }
+    .stage-block-title { font-weight: 800; font-size: 0.85rem; margin-bottom: 0.5rem; color: var(--green-dk); }
+    .stage-block .field-group { margin-bottom: 0.6rem; }
+    .stage-block .field-group:last-child { margin-bottom: 0; }
+    .stage-block label { font-size: 0.8rem; margin-bottom: 0.3rem; }
+    .stage-block input { font-size: 0.85rem; padding: 0.5rem 0.75rem; }
+
+    .plant-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .plant-table th { background: linear-gradient(135deg, var(--green), var(--green-dk)); color:#fff; font-family:'Righteous',cursive; padding: 0.6rem 0.7rem; text-align:left; }
+    .plant-table td { padding: 0.55rem 0.7rem; border-bottom: 1.5px dashed #e0f5e9; vertical-align: top; }
+    .plant-table tr:last-child td { border-bottom: none; }
+    .plant-table tr:hover td { background: #f8fff9; }
+
+    .btn-delete { background:#ff6b6b; color:#fff; border:none; border-radius:8px; padding:0.3rem 0.7rem; font-family:'Nunito',sans-serif; font-weight:700; font-size:0.78rem; cursor:pointer; }
+    .btn-delete:hover { background:#ee5a24; }
+
+    .flash { padding:0.7rem 1rem; border-radius:10px; font-weight:700; margin-bottom:1rem; font-size:0.92rem; }
+    .flash.success { background:#d4fde4; color:#1a7a40; border:2px solid var(--green); }
+    .flash.error   { background:#ffe0e0; color:#c0392b; border:2px solid #ff6b6b; }
+
+    .count-badge { background:var(--orange); color:#fff; font-size:0.75rem; font-weight:800; border-radius:999px; padding:0.15rem 0.55rem; margin-left:0.4rem; }
+    .back-link { display:inline-block; margin-bottom:1rem; color:var(--green-dk); font-weight:700; text-decoration:none; font-size:0.95rem; }
+    .back-link:hover { text-decoration:underline; }
+    .table-wrap { overflow-x: auto; }
+    .empty-msg { text-align:center; color:#aaa; padding:2rem; }
+  </style>
+</head>
+<body>
+
+  <header class="hero hero-sm admin-hero">
+    <div class="hero-shapes"><div class="shape s1"></div><div class="shape s2"></div></div>
+    <div class="hero-content">
+      <div class="logo-badge">🛠️</div>
+      <h1 class="hero-title">Admin <span>Panel</span></h1>
+      <p class="hero-sub">Manage your plant database</p>
+    </div>
+  </header>
+
+  <div class="admin-wrap">
+    <a href="/" class="back-link">← Back to PlantWise</a>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="admin-grid">
+
+      <!-- ADD PLANT FORM -->
+      <div class="card" style="animation-delay:0.05s">
+        <h2 class="card-title">➕ Add New Plant</h2>
+        <form action="/admin/add" method="POST">
+
+          <div class="field-group">
+            <label>🌸 Plant Name</label>
+            <input type="text" name="name" placeholder="e.g. Rose" required/>
+          </div>
+          <div class="field-group">
+            <label>☀️ Season</label>
+            <select name="season" required>
+              <option value="" disabled selected>Select season</option>
+              <option value="Summer">☀️ Summer</option>
+              <option value="Winter">❄️ Winter</option>
+              <option value="Monsoon">🌧️ Monsoon</option>
+              <option value="Spring">🌸 Spring</option>
+              <option value="All Seasons">🌍 All Seasons</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>📍 Location</label>
+            <select name="location" required>
+              <option value="" disabled selected>Select location</option>
+              <option value="Indoor">🏠 Indoor</option>
+              <option value="Outdoor">🌳 Outdoor</option>
+              <option value="Both">🏠🌳 Both</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>💚 Benefits</label>
+            <input type="text" name="benefits" placeholder="e.g. Purifies air, reduces stress" required/>
+          </div>
+
+          <!-- Seedling Stage -->
+          <div class="stage-section">
+            <div class="stage-block">
+              <div class="stage-block-title">🌱 Seedling Stage</div>
+              <div class="field-group"><label>☀️ Sunlight</label><input type="text" name="seedling_sun" placeholder="e.g. Indirect light 4-6 hrs" required/></div>
+              <div class="field-group"><label>💧 Watering</label><input type="text" name="seedling_water" placeholder="e.g. Mist daily" required/></div>
+              <div class="field-group"><label>🧪 Fertilizer</label><input type="text" name="seedling_fert" placeholder="e.g. No fertilizer yet" required/></div>
+            </div>
+
+            <!-- Vegetative Stage -->
+            <div class="stage-block">
+              <div class="stage-block-title">🌿 Vegetative Stage</div>
+              <div class="field-group"><label>☀️ Sunlight</label><input type="text" name="veg_sun" placeholder="e.g. Full sun 6-8 hrs" required/></div>
+              <div class="field-group"><label>💧 Watering</label><input type="text" name="veg_water" placeholder="e.g. Water 3x per week" required/></div>
+              <div class="field-group"><label>🧪 Fertilizer</label><input type="text" name="veg_fert" placeholder="e.g. Nitrogen-rich NPK" required/></div>
+            </div>
+
+            <!-- Flowering Stage -->
+            <div class="stage-block">
+              <div class="stage-block-title">🌸 Flowering & Fruiting Stage</div>
+              <div class="field-group"><label>☀️ Sunlight</label><input type="text" name="flower_sun" placeholder="e.g. Full sun 8+ hrs" required/></div>
+              <div class="field-group"><label>💧 Watering</label><input type="text" name="flower_water" placeholder="e.g. Deep water 4x/week" required/></div>
+              <div class="field-group"><label>🧪 Fertilizer</label><input type="text" name="flower_fert" placeholder="e.g. Phosphorus-rich" required/></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Add Plant 🌱</button>
+        </form>
+      </div>
+
+      <!-- PLANTS TABLE -->
+      <div class="card" style="animation-delay:0.1s">
+        <h2 class="card-title">🌿 All Plants <span class="count-badge">{{ plants | length }}</span></h2>
+        {% if plants %}
+        <div class="table-wrap">
+          <table class="plant-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Season</th>
+                <th>Location</th>
+                <th>Benefits</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in plants %}
+              <tr>
+                <td><strong>{{ p.name }}</strong></td>
+                <td>{{ p.season }}</td>
+                <td>{{ p.location }}</td>
+                <td style="max-width:130px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="{{ p.benefits }}">{{ p.benefits }}</td>
+                <td>
+                  <form action="/admin/delete/{{ p.id }}" method="POST" onsubmit="return confirm('Delete {{ p.name }}?')">
+                    <button type="submit" class="btn-delete">🗑 Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="empty-msg">🪴 No plants yet. Add your first one!</p>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="footer">Made with 💚 for DBMS Mini Project &nbsp;|&nbsp; PlantWise 🌿</footer>
+</body>
+</html>

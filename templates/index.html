@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🌱 PlantWise — Grow Smart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-shapes">
+      <div class="shape s1"></div>
+      <div class="shape s2"></div>
+      <div class="shape s3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="logo-badge">🌿</div>
+      <h1 class="hero-title">Plant<span>Wise</span></h1>
+      <p class="hero-sub">Tell us your conditions — we'll tell you how to <em>grow</em>.</p>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div class="card form-card">
+      <h2 class="card-title">🔍 Find Your Plant Guide</h2>
+
+      <form action="/recommend" method="POST">
+
+        <div class="field-group">
+          <label for="plant_name">🌸 Plant Name</label>
+          <input type="text" id="plant_name" name="plant_name"
+            placeholder="e.g. Tomato, Tulsi, Rose..."
+            list="plant-suggestions" required />
+          <datalist id="plant-suggestions">
+            {% for p in plants %}<option value="{{ p }}">{% endfor %}
+          </datalist>
+        </div>
+
+        <div class="field-group">
+          <label for="season">☀️ Season / Climate</label>
+          <select id="season" name="season" required>
+            <option value="" disabled selected>Select a season</option>
+            <option value="Summer">☀️ Summer</option>
+            <option value="Winter">❄️ Winter</option>
+            <option value="Monsoon">🌧️ Monsoon / Rainy</option>
+            <option value="Spring">🌸 Spring</option>
+            <option value="All Seasons">🌍 All Seasons</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>📍 Growing Location</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="location" value="Indoor" required />
+              <span>🏠 Indoor</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="location" value="Outdoor" />
+              <span>🌳 Outdoor</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>🌱 Plant Growth Stage</label>
+          <div class="stage-group">
+            <label class="stage-card">
+              <input type="radio" name="stage" value="Seedling" required />
+              <span class="stage-icon">🌱</span>
+              <span class="stage-label">Seedling</span>
+              <span class="stage-desc">Just sprouted</span>
+            </label>
+            <label class="stage-card">
+              <input type="radio" name="stage" value="Vegetative" />
+              <span class="stage-icon">🌿</span>
+              <span class="stage-label">Vegetative</span>
+              <span class="stage-desc">Growing leaves</span>
+            </label>
+            <label class="stage-card">
+              <input type="radio" name="stage" value="Flowering & Fruiting" />
+              <span class="stage-icon">🌸</span>
+              <span class="stage-label">Flowering & Fruiting</span>
+              <span class="stage-desc">Blooming / fruiting</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Get Recommendations 🌱</button>
+      </form>
+    </div>
+
+    {% if recent %}
+    <div class="card recent-card">
+      <h2 class="card-title">🕐 Recent Searches</h2>
+      <ul class="recent-list">
+        {% for s in recent %}
+        <li class="recent-item">
+          <span class="recent-plant">{{ s.plant_name }}</span>
+          <span class="recent-tags">
+            <span class="tag">{{ s.season }}</span>
+            <span class="tag">{{ s.location }}</span>
+            <span class="tag tag-stage">{{ s.stage }}</span>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+  </main>
+
+  <footer class="footer">
+    Made with 💚 for DBMS Mini Project &nbsp;|&nbsp; PlantWise 🌿 &nbsp;|&nbsp;
+    <a href="/admin" style="color:var(--green-dk); font-weight:800;">Admin ⚙️</a>
+  </footer>
+
+</body>
+</html>
